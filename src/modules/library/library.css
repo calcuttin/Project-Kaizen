@@ -46,16 +46,20 @@
 .world-book-tools button { width: 24px; height: 23px; display: grid; place-items: center; background: #0a0907bb; border: 1px solid #8b70485c; border-radius: 4px; color: #e6d3ab; }
 .world-book-tools button:disabled { opacity: .25; cursor: default; }
 .world-book-rail { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: #9f8049 #18120d; padding-top: 16px; margin-top: -12px; }
-.world-book-rail .shelf-row { min-height: 223px; width: max-content; min-width: 100%; padding: 0 7px 3px; gap: 3px; }
-.world-book-rail .spine { flex: none; min-width: 23px; max-width: 40px; border: 1px solid #0009; }
-.world-book-rail .spine .spine-cover { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; z-index: 0; overflow: hidden; transition: opacity .3s ease; }
-.world-book-rail .spine .spine-cover.has-art { opacity: .68; }
+.world-book-rail .shelf-row { min-height: 223px; width: max-content; min-width: 100%; padding: 0 7px 3px; gap: 2px; align-items: flex-end; }
+.world-book-rail .shelf-row::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 1px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse at center, #000a 0%, transparent 72%); filter: blur(3px); pointer-events: none; z-index: 0; }
+.world-book-rail .spine { flex: none; min-width: 20px; max-width: 48px; border: 1px solid #0009; filter: saturate(calc(.92 + var(--spine-wear, .35) * .12)); }
+.world-book-rail .spine .spine-cover { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; z-index: 0; overflow: hidden; transition: opacity .3s ease; mix-blend-mode: soft-light; }
+.world-book-rail .spine .spine-cover.has-art { opacity: .55; }
 .world-book-rail .spine .spine-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .world-book-rail .spine > :not(.spine-cover) { position: relative; z-index: 1; }
-.world-book-rail .spine .stitle { max-height: 146px; font-size: 10px; font-family: var(--font-display); letter-spacing: .04em; font-weight: 500; }
+.world-book-rail .spine .stitle { max-height: 156px; font-size: 10px; font-family: var(--font-display); letter-spacing: .04em; font-weight: 500; }
 .world-book-rail .spine .sauthor { font-size: 7px; }
-.world-book-rail .spine.reading { transform: rotate(-3deg); margin-left: 6px; margin-right: 6px; }
-.world-book-rail .spine:hover, .world-book-rail .spine:focus-visible { transform: translateY(-9px); }
+.world-book-rail .spine.reading { transform: rotate(-3.5deg) translateY(-1px); margin-left: 6px; margin-right: 6px; }
+.world-book-rail .spine.lean { transform: rotate(7deg) translate(4px, 0); margin-left: 7px; }
+.world-book-rail .spine:hover, .world-book-rail .spine:focus-visible { transform: translateY(-9px) rotate(calc(var(--spine-tilt, 0deg) - 1deg)); }
+.world-book-rail .spine.reading:hover, .world-book-rail .spine.reading:focus-visible { transform: translateY(-9px) rotate(-5deg); }
+.world-book-rail .spine.lean:hover, .world-book-rail .spine.lean:focus-visible { transform: translateY(-8px) rotate(7deg) translate(4px, 0); }
 .world-plank { position: absolute; left: 0; right: 0; bottom: 0; height: 24px; z-index: 3; background: #302113 var(--scene) center bottom / 100% auto; border-top: 2px solid #8c69435c; box-shadow: 0 -3px 8px #0008, inset 0 -3px 4px #0009; }
 .world-plank .plaque { font-size: 9px; letter-spacing: .13em; padding: 2px 15px; background: #b4965e; border: 1px solid #e0be8170; }
 .world-cabinet { position: relative; border-left: 8px ridge #382818; display: flex; flex-direction: column; min-width: 0; overflow: hidden; isolation: isolate; background: #645b4d var(--scene) right center / auto 100%; background-blend-mode: multiply; box-shadow: inset 0 0 30px #000d; }
@@ -155,10 +159,14 @@
 .orbit-disk { width: 100%; height: 100% !important; object-fit: contain; clip-path: circle(46% at 50% 50%); }
 .world-book-tools { margin-top: 0; }
 .world-books { justify-content: flex-end; }
-.world-book-rail .spine.v4 .stitle { text-shadow: none; color: #d9c79a; }
-.world-book-rail .spine.v2 .stitle { background: transparent; box-shadow: none; padding: 0; }
-.world-book-rail .spine.v3 { background-image: none; }
-.world-book-rail .spine .sband { opacity: .5; }
+/* Keep world-shelf variants readable under cover art, without flattening them. */
+.world-book-rail .spine.v4 .stitle { color: #f0d78a; text-shadow: 0 0 5px rgba(243,210,122,.28), 0 1px 1px #0008; }
+.world-book-rail .spine.v2 .stitle { background: color-mix(in srgb, var(--ink) 12%, transparent); padding: 7px 1px; border-radius: 2px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
+.world-book-rail .spine.v3 { background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 5px, transparent 5px 13px), linear-gradient(90deg, rgba(0,0,0,.4) 0%, transparent 12%, rgba(255,255,255,.12) 50%, transparent 86%, rgba(0,0,0,.48) 100%), var(--spine); }
+.world-book-rail .spine .sband { opacity: .62; box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.world-books::before { content: ''; position: absolute; inset: 0 0 24px; pointer-events: none; z-index: 2; background: linear-gradient(90deg, #0007, transparent 10%, transparent 90%, #0006), radial-gradient(ellipse 70% 55% at 50% -8%, color-mix(in srgb, var(--shelf-accent) 22%, transparent), transparent 68%); }
+.world-shelf[data-moving="true"] .world-book-rail .spine:not(.reading):not(.lean) { animation: spine-breathe 9s ease-in-out infinite alternate; animation-delay: calc(var(--spine-wear, .35) * -6s); }
+@keyframes spine-breathe { from { filter: saturate(calc(.92 + var(--spine-wear, .35) * .12)) brightness(1); } to { filter: saturate(calc(.92 + var(--spine-wear, .35) * .12)) brightness(1.035); } }
 .import-center { display: grid; gap: 15px; width: 100%; min-width: 0; }
 .import-intro { font-size: 13px; line-height: 1.5; margin-top: -4px; }
 .import-center .seg { justify-self: start; }
