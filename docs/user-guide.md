@@ -135,7 +135,7 @@ To practice recovery, use a separate browser profile and a local device-mode ins
 
 ## Make a bookshelf feel like yours
 
-In **Library → Shelves**, choose **+ Shelf** to name a collection. Each named shelf has its own **Curate cabinet** button.
+In **Library → Shelves**, choose **+ Shelf** to name a collection. Each named shelf has its own **Customize shelf** button for book styling and the display cabinet.
 
 1. Select the left or right object in the live preview, then choose a collectible. Search by name or use a category to browse the 22 objects, including the globe, hourglass, bonsai, fossil, camera, and tea cup. **Leave some space** clears that position.
 2. Choose **Gallery**, **Moonlight**, or **Candlelit**, and adjust **Light level**.
