@@ -137,11 +137,13 @@ To practice recovery, use a separate browser profile and a local device-mode ins
 
 In **Library → Shelves**, choose **+ Shelf** to name a collection. Each named shelf has its own **Customize shelf** button for book styling and the display cabinet.
 
-1. Select the left or right object in the live preview, then choose a collectible. Search by name or use a category to browse the 22 objects, including the globe, hourglass, bonsai, fossil, camera, and tea cup. **Leave some space** clears that position.
-2. Choose **Gallery**, **Moonlight**, or **Candlelit**, and adjust **Light level**.
-3. Choose **Layered** for a near-and-far arrangement or **Side by side** for a balanced pair.
-4. Select **Done**. Changes save automatically with that shelf and are included in JSON backups. In cloud mode, they save to your signed-in workspace.
+1. Optionally tap a one-shot preset (**Library tidy**, **Used bookstore**, or **Midnight study**), then fine-tune arrange-by, pose, wear, spacing, wood finish, bookends, and stacked books.
+2. When arrange-by is **As added**, drag spines to reorder them.
+3. Select the left or right object in the live preview, then choose a collectible. Search by name or use a category to browse the 22 objects, including the globe, hourglass, bonsai, fossil, camera, and tea cup. **Leave some space** clears that position.
+4. Choose **Gallery**, **Moonlight**, or **Candlelit**, and adjust **Light level**.
+5. Choose **Layered** for a near-and-far arrangement or **Side by side** for a balanced pair.
+6. Select **Done**. Changes save automatically with that shelf and are included in JSON backups. In cloud mode, they save to your signed-in workspace. On iPhone, the same book-styling fields appear when you edit a shelf.
 
 The preview stays visible on a phone while you adjust the controls. With **Atmosphere** on, moving a mouse across a cabinet adds a subtle sense of depth. Atmosphere off and your device's reduced-motion preference stop the movement. **Use computer** still opens the working Apple II; **Pause orbit** pauses the solar system.
 
-**Restore defaults** restores the current environment's objects and the original lighting and arrangement. It keeps your books. The automatic **Unshelved** area uses the default cabinet; create a named shelf to customize your own.
+**Restore defaults** restores the current environment's objects and the original lighting, arrangement, and book styling. It keeps your books. The automatic **Unshelved** area uses the default cabinet; create a named shelf to customize your own.

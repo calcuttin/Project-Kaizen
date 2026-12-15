@@ -48,6 +48,11 @@ struct ShelfEditor: View {
             var p = draft.cabinet?.object ?? [:]; p[key] = .string(value); draft.cabinet = .object(p)
         })
     }
+    private func style(_ key: String, fallback: String) -> Binding<String> {
+        Binding(get: { draft.style?.object?[key]?.string ?? fallback }, set: { value in
+            draft.setStyleValue(key, value)
+        })
+    }
     private func object(_ index: Int) -> Binding<String> {
         Binding(get: { draft.displayObjects.indices.contains(index) ? draft.displayObjects[index] : "none" }, set: { value in
             var list = draft.displayObjects; while list.count < 2 { list.append("none") }; list[index] = value; draft.objects = list
@@ -68,6 +73,30 @@ struct ShelfEditor: View {
                         Text("Automatic from name").tag("")
                         ForEach(ShelfThemeSpec.themes.keys.sorted(), id: \.self) { key in Text(ShelfThemeSpec.themes[key]!.label).tag(key) }
                         if let key = draft.theme, ShelfThemeSpec.themes[key] == nil { Text("Saved theme: \(key)").tag(key) }
+                    }
+                }
+                Section("Book styling") {
+                    Picker("Arrange by", selection: style("arrangement", fallback: "added")) {
+                        Text("As added").tag("added"); Text("Title").tag("title"); Text("Author").tag("author")
+                        Text("Height").tag("height"); Text("Color").tag("color"); Text("Progress").tag("progress")
+                    }
+                    Picker("Pose", selection: style("pose", fallback: "lived-in")) {
+                        Text("Neat").tag("neat"); Text("Lived-in").tag("lived-in"); Text("Casual").tag("casual")
+                    }
+                    Picker("Wear", selection: style("wear", fallback: "gentle")) {
+                        Text("Pristine").tag("pristine"); Text("Gentle wear").tag("gentle"); Text("Well-loved").tag("loved")
+                    }
+                    Picker("Spacing", selection: style("spacing", fallback: "cozy")) {
+                        Text("Tight").tag("tight"); Text("Cozy").tag("cozy"); Text("Airy").tag("airy")
+                    }
+                    Picker("Wood", selection: style("wood", fallback: "theme")) {
+                        Text("Match theme").tag("theme"); Text("Oak").tag("oak"); Text("Walnut").tag("walnut"); Text("Painted").tag("painted")
+                    }
+                    Picker("Bookends", selection: style("bookends", fallback: "auto")) {
+                        Text("Auto").tag("auto"); Text("Always").tag("always"); Text("None").tag("never")
+                    }
+                    Picker("Stacks", selection: style("stacks", fallback: "sparse")) {
+                        Text("Upright only").tag("off"); Text("Sparse stacks").tag("sparse"); Text("More stacks").tag("some")
                     }
                 }
                 Section("Cabinet objects") {
