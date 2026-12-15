@@ -9,7 +9,7 @@ import { Bar, Button, Chip, Empty, Field, Modal, PageHead, Ring, Segmented } fro
 import { Popover, type Anchor } from '@/components/ui/Popover';
 import { toast } from '@/components/Toast';
 import { BOOK_STATUS, finishedThisYear, pagesInLastDays, useLibrary, type Book, type BookStatus, type Shelf } from './store';
-import { SHELF_THEMES, spineStyle, spineVariant, themeForShelfName, type ShelfTheme } from './themes';
+import { SHELF_THEMES, spineLean, spineStyle, spineVariant, themeForShelfName, type ShelfTheme } from './themes';
 import { ShelfScene, useReducedMotion } from './ShelfScene';
 import { RetroTerminal } from './RetroTerminal';
 import { BookCover, lookupOpenLibraryBook, retryBookCovers } from './BookCover';
@@ -113,8 +113,8 @@ function Bookcase({ shelves, books, tab, markMode, atmosphere, onComputer, onBoo
     return <ShelfScene key={shelf?.id ?? 'unshelved'} shelf={shelf} themeKey={themeKey} count={items.length} finished={items.filter((b) => b.status === 'finished').length} atmosphere={atmosphere} onComputer={onComputer} onDeleteShelf={onDeleteShelf}>
       {ordered.length ? ordered.map((b, i) => {
         const style = spineStyle(b, theme, i);
-        const height = 180 + ((b.hue * 7 + b.pages) % 36);
-        return <button key={b.id} className={`spine v${spineVariant(b)} ${b.status === 'reading' ? 'reading' : ''} ${(style.width as number) < 28 ? 'narrow' : ''} ${markMode ? 'mark-hover' : ''}`} style={{ ...style, height }} onClick={onBookClick(b)} title={`${b.title} — ${b.author}`} aria-label={b.title}>
+        const lean = spineLean(b, i);
+        return <button key={b.id} className={`spine v${spineVariant(b)} ${b.status === 'reading' ? 'reading' : ''} ${lean ? 'lean' : ''} ${(style.width as number) < 28 ? 'narrow' : ''} ${markMode ? 'mark-hover' : ''}`} style={style} onClick={onBookClick(b)} title={`${b.title} — ${b.author}`} aria-label={b.title}>
           <BookCover book={b} className="spine-cover" />
           <span className="sband top" /><span className="sband bottom" /><span className="stitle">{b.title}</span><span className="sauthor">{b.author.split(/,|&/)[0].trim()}</span>
           {b.status === 'finished' && <span className="sfinished">✓</span>}{b.status === 'reading' && <><span className="sribbon" /><span className="sprogress"><i style={{ width: `${b.pages ? b.currentPage / b.pages * 100 : 0}%` }} /></span></>}

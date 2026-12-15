@@ -97,23 +97,33 @@ struct ShelfSpine: View {
     let book: Book
     let index: Int
     let theme: ShelfThemeSpec
+    private var hue: Int { (book.hue ?? book.cover * 60) % 360 }
+    private var height: CGFloat { 148 + CGFloat(abs((hue * 7 + book.pages * 3 + book.title.count) % 52)) }
+    private var width: CGFloat { min(48, max(20, 16 + CGFloat(book.pages) / 26 + CGFloat((hue + index) % 5))) }
+    private var lean: Bool { book.status != .reading && (hue + book.pages * 3 + index * 11) % 11 == 0 }
+    private var tilt: Double {
+        if book.status == .reading { return -3.5 }
+        if lean { return 7 }
+        return Double(((hue * 5 + book.title.count * 3 + index) % 17) - 8) * 0.2
+    }
+    private var wear: Double { Double((hue * 13 + book.pages + book.title.count * 7) % 100) / 100 }
     var body: some View {
-        let hue = (book.hue ?? book.cover * 60) % 360
-        let height: CGFloat = 180 + CGFloat(abs((hue * 7 + book.pages) % 36))
-        let width = min(40, max(23, 18 + CGFloat(book.pages) / 28))
         ZStack {
             Color(hex: theme.palette[abs((hue + index * 3) % theme.palette.count)])
             BookArtwork(book: book, spine: true)
-            Color.black.opacity(0.16)
+            LinearGradient(colors: [.white.opacity(0.14 + wear * 0.05), .clear, .black.opacity(0.18 + wear * 0.16)], startPoint: .top, endPoint: .bottom)
             HStack(spacing: 0) {
-                Color.white.opacity(0.16).frame(width: 3)
+                Color.white.opacity(0.18).frame(width: 3)
                 Spacer()
-                Color.black.opacity(0.35).frame(width: 5)
+                Color.black.opacity(0.38).frame(width: 5)
+                // Fore-edge pages
+                LinearGradient(colors: [Color(hex: 0xF4EFE3), Color(hex: 0xCFC4AE)], startPoint: .top, endPoint: .bottom)
+                    .frame(width: 2)
             }
             VStack(spacing: 0) {
-                Rectangle().fill(Color(hex: 0xD9C79A).opacity(0.6)).frame(height: 1).padding(.top, 11)
+                Rectangle().fill(Color(hex: 0xD9C79A).opacity(0.65)).frame(height: 1).padding(.top, 11)
                 Spacer()
-                Rectangle().fill(Color(hex: 0xD9C79A).opacity(0.6)).frame(height: 1).padding(.bottom, 11)
+                Rectangle().fill(Color(hex: 0xD9C79A).opacity(0.55 + wear * 0.2)).frame(height: 1).padding(.bottom, 11)
             }.padding(.horizontal, 4)
             Text(book.title).font(BooksTheme.display(12, relativeTo: .caption)).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: height - 42).rotationEffect(.degrees(90)).foregroundStyle(Color(hex: 0xF0E5CC))
@@ -126,8 +136,9 @@ struct ShelfSpine: View {
             }
         }.frame(width: width, height: height).clipShape(RoundedRectangle(cornerRadius: 2))
             .overlay(RoundedRectangle(cornerRadius: 2).stroke(.black.opacity(0.55), lineWidth: 1))
-            .rotationEffect(.degrees(book.status == .reading ? -3 : 0), anchor: .bottom)
-            .padding(.horizontal, book.status == .reading ? 4 : 0)
+            .shadow(color: .black.opacity(0.45), radius: 4, x: 2, y: 3)
+            .rotationEffect(.degrees(tilt), anchor: lean ? .bottomTrailing : .bottom)
+            .padding(.horizontal, book.status == .reading || lean ? 5 : 0)
             .accessibilityHidden(true)
     }
 }

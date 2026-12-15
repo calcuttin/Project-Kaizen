@@ -133,16 +133,41 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** Deterministic lean for a few books so the shelf looks lived-in, never chaotic. */
+export function spineLean(book: Book, index: number): boolean {
+  if (book.status === 'reading') return false;
+  return (book.hue + book.pages * 3 + index * 11) % 11 === 0;
+}
+
+/** Micro-tilt in degrees for upright books (−1.6…1.6). Reading / lean use their own CSS poses. */
+export function spineTilt(book: Book, index: number): number {
+  if (book.status === 'reading' || spineLean(book, index)) return 0;
+  return (((book.hue * 5 + book.title.length * 3 + index) % 17) - 8) * 0.2;
+}
+
+/** Soft wear amount 0–1 for scuffs and edge aging. */
+export function spineWear(book: Book): number {
+  return ((book.hue * 13 + book.pages + book.title.length * 7) % 100) / 100;
+}
+
 /** Deterministic spine look for a book on a themed shelf. Ink flips dark on pale spines so titles stay legible. */
 export function spineStyle(book: Book, theme: ThemeSpec, index: number): React.CSSProperties {
   const base = theme.palette[(book.hue + index * 3) % theme.palette.length];
   const ink = luminance(base) > 0.45 ? '#1a1a1f' : theme.ink;
-  const height = 150 + ((book.hue * 7 + book.pages) % 36);            // 150–186px, varies like real books
-  const width = Math.max(22, Math.min(46, 18 + Math.round(book.pages / 28))); // thicker for longer books
+  // Trim size varies more like a real shelf: short paperbacks to taller hardcovers.
+  const height = 148 + ((book.hue * 7 + book.pages * 3 + book.title.length) % 52);
+  // Thickness tracks page count with a little binding noise so neighbors rarely match.
+  const width = Math.max(20, Math.min(48, 16 + Math.round(book.pages / 26) + ((book.hue + index) % 5)));
+  const tilt = spineTilt(book, index);
+  const wear = spineWear(book);
   return {
     '--spine': base,
     '--ink': ink,
-    height, width,
+    '--spine-tilt': `${tilt}deg`,
+    '--spine-wear': String(wear),
+    '--spine-depth': `${0.35 + ((book.hue + index) % 5) * 0.08}`,
+    height,
+    width,
   } as React.CSSProperties;
 }
 
