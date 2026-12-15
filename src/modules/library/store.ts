@@ -18,7 +18,7 @@ export interface Shelf extends BaseEntity {
   theme?: ShelfTheme;
   objects?: CabinetObjects;
   cabinet?: CabinetSettings;
-  /** Book-row styling: arrangement, pose, wear, spacing. */
+  /** Book-row styling: arrangement, pose, wear, spacing, wood, bookends, stacks, order. */
   style?: ShelfStyleSettings;
 }
 

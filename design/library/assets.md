@@ -21,6 +21,15 @@ All environment and object assets were generated with the built-in Image Gen too
 | objects/bust.png | bust-prompt.txt |
 | objects/lantern.png | lantern-prompt.txt |
 
-The computer is silhouette-clipped in CSS and has a functional screen overlay. Black-background objects blend into the real environment artwork. The orrery disk rotates independently of its pedestal. Original artwork is retained at full resolution; compression variants can be added before public deployment.
+The computer is silhouette-clipped in CSS and has a functional screen overlay. Black-background objects blend into the real environment artwork via `mix-blend-mode: screen` (except the Apple II, which uses true RGBA transparency). The orrery disk rotates independently of its pedestal. Original artwork is retained at full resolution; compression variants can be added before public deployment.
+
+## Object PNG alpha audit (NCA-30)
+
+| Asset class | Border | Rendering | Action |
+| --- | --- | --- | --- |
+| Most cabinet objects | Near-black RGB corners | Screen-blend into cabinet | Keep as RGB black mats |
+| `apple-ii.png` | Light checkerboard bake-in | No screen blend; clipped | Converted to RGBA cutout (PR #82) |
+
+Conclusion: only non-black baked backgrounds need cutouts. Re-run a border sample if new object art is added.
 
 Shelf themes map to these assets in `src/modules/library/cabinet.ts`. Books, titles, locations and counts come from the existing persisted library, not the illustrative mockup.

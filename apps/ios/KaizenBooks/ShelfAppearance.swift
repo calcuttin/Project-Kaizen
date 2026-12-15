@@ -15,6 +15,17 @@ struct ShelfAppearance: Codable, Identifiable, Equatable {
     var brightness: Double { Double(min(100, max(35, cabinet?.object?["brightness"]?.int ?? 85))) / 100 }
     var pose: String { style?.object?["pose"]?.string ?? "lived-in" }
     var wear: String { style?.object?["wear"]?.string ?? "gentle" }
+    var arrangement: String { style?.object?["arrangement"]?.string ?? "added" }
+    var spacing: String { style?.object?["spacing"]?.string ?? "cozy" }
+    var wood: String { style?.object?["wood"]?.string ?? "theme" }
+    var bookends: String { style?.object?["bookends"]?.string ?? "auto" }
+    var stacks: String { style?.object?["stacks"]?.string ?? "sparse" }
+
+    mutating func setStyleValue(_ key: String, _ value: String) {
+        var payload = style?.object ?? [:]
+        payload[key] = .string(value)
+        style = .object(payload)
+    }
 }
 
 struct ShelfThemeSpec {

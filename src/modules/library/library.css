@@ -50,7 +50,19 @@
 .world-shelf[data-spacing="tight"] .world-book-rail .shelf-row { gap: 0; }
 .world-shelf[data-spacing="cozy"] .world-book-rail .shelf-row { gap: 2px; }
 .world-shelf[data-spacing="airy"] .world-book-rail .shelf-row { gap: 9px; }
-.world-shelf[data-pose="neat"] .world-book-rail .spine:not(.reading) { transform: none; }
+.world-shelf[data-pose="neat"] .world-book-rail .spine:not(.reading):not(.stacked) { transform: none; }
+.world-book-rail .spine.stacked { width: 72px !important; max-width: 88px; height: 22px !important; min-height: 18px; transform: none; margin: 0 3px 2px; border-radius: 2px; writing-mode: horizontal-tb; flex-direction: row; align-items: center; justify-content: flex-start; padding: 0 8px; box-shadow: 2px 3px 0 #0006, inset 0 1px 0 #fff3; }
+.world-book-rail .spine.stacked .stitle { max-height: none; max-width: 100%; font-size: 8px; transform: none; writing-mode: horizontal-tb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.world-book-rail .spine.stacked .sauthor, .world-book-rail .spine.stacked .sband, .world-book-rail .spine.stacked .sfinished, .world-book-rail .spine.stacked .sribbon, .world-book-rail .spine.stacked .sprogress { display: none; }
+.world-book-rail .spine.reorderable { cursor: grab; }
+.world-book-rail .spine.reorderable:active { cursor: grabbing; }
+.world-book-rail .bookend { flex: none; width: 14px; height: 118px; align-self: flex-end; margin-bottom: 2px; border-radius: 2px 2px 1px 1px; background: linear-gradient(90deg, #5a3f28, #2c1c12 55%, #7a5635); box-shadow: inset 1px 0 0 #c9a06a55, 2px 4px 6px #0008; pointer-events: none; }
+.world-book-rail .bookend.right { background: linear-gradient(270deg, #5a3f28, #2c1c12 55%, #7a5635); }
+.world-plank[data-wood="oak"] { background: linear-gradient(180deg, #b8844a, #8a5a2b 55%, #6d4520); }
+.world-plank[data-wood="walnut"] { background: linear-gradient(180deg, #5a3a24, #3a2416 55%, #24160e); }
+.world-plank[data-wood="painted"] { background: linear-gradient(180deg, #d7d0c4, #b9b1a3 55%, #9a9285); border-top-color: #ece6da88; }
+.world-plank[data-wood="painted"] .plaque { background: #8f8576; border-color: #cfc6b688; }
+.shelf-preset-options { margin-bottom: 10px; }
 .world-book-rail .shelf-row::before { content: ''; position: absolute; left: 4%; right: 4%; bottom: 1px; height: 10px; border-radius: 50%; background: radial-gradient(ellipse at center, #000a 0%, transparent 72%); filter: blur(3px); pointer-events: none; z-index: 0; }
 .world-book-rail .spine { flex: none; min-width: 20px; max-width: 48px; border: 1px solid #0009; filter: saturate(calc(.92 + var(--spine-wear, .35) * .12)); }
 .world-book-rail .spine .spine-cover { position: absolute; inset: 0; display: block; opacity: 0; pointer-events: none; z-index: 0; overflow: hidden; transition: opacity .3s ease; mix-blend-mode: soft-light; }

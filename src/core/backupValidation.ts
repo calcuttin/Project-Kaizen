@@ -63,7 +63,14 @@ export function validateBackupField(path: string, value: unknown, current: unkno
     if (schema.id && !['library.sessions', 'studio.snapshots', 'imports.runs'].includes(path) && !validateFields(record, { createdAt: 'string', updatedAt: 'string' })) fail();
     if (path === 'library.shelves') {
       if (record.cabinet !== undefined && (!validateFields(record.cabinet, { lighting: 'warm|moonlight|candle', layout: 'layered|balanced', brightness: 'number' }) || ((record.cabinet as RecordValue).brightness as number) < 35 || ((record.cabinet as RecordValue).brightness as number) > 100)) fail();
-      if (record.style !== undefined && (!isRecord(record.style) || !validateFields(record.style, { arrangement: 'added|title|author|height|color|progress', pose: 'neat|lived-in|casual', wear: 'pristine|gentle|loved', spacing: 'tight|cozy|airy' }))) fail();
+      if (record.style !== undefined) {
+        if (!isRecord(record.style) || !validateFields(record.style, { arrangement: 'added|title|author|height|color|progress', pose: 'neat|lived-in|casual', wear: 'pristine|gentle|loved', spacing: 'tight|cozy|airy' })) fail();
+        const style = record.style as RecordValue;
+        if (style.wood !== undefined && (typeof style.wood !== 'string' || !['theme', 'oak', 'walnut', 'painted'].includes(style.wood))) fail();
+        if (style.bookends !== undefined && (typeof style.bookends !== 'string' || !['auto', 'always', 'never'].includes(style.bookends))) fail();
+        if (style.stacks !== undefined && (typeof style.stacks !== 'string' || !['off', 'sparse', 'some'].includes(style.stacks))) fail();
+        if (style.order !== undefined && (!Array.isArray(style.order) || style.order.some((id) => typeof id !== 'string'))) fail();
+      }
       if (record.theme !== undefined && (typeof record.theme !== 'string' || !Object.hasOwn(SHELF_THEMES, record.theme))) fail();
       if (record.objects !== undefined && (!Array.isArray(record.objects) || record.objects.length !== 2 || record.objects.some((item) => typeof item !== 'string' || !Object.hasOwn(OBJECTS, item)))) fail();
     }

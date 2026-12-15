@@ -181,12 +181,18 @@ struct NativeShelf: View {
                 Text(markMode ? "Tap a spine to mark read." : "Pick a spine. Step inside.")
                     .font(.caption2).foregroundStyle(Color(hex: 0xE2CFA7)).padding(.horizontal, 12)
                 ScrollView(.horizontal) {
-                    LazyHStack(alignment: .bottom, spacing: 3) {
+                    LazyHStack(alignment: .bottom, spacing: styling.spacing == "tight" ? 0 : styling.spacing == "airy" ? 9 : 3) {
+                        if styling.bookends == "always" || (styling.bookends == "auto" && (styling.spacing == "airy" || styling.pose == "casual")) {
+                            RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0x3A2416)).frame(width: 12, height: 110)
+                        }
                         ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
                             Button { select(book) } label: { ShelfSpine(book: book, index: index, theme: styling.spec, pose: styling.pose, wearLevel: styling.wear) }
                                 .buttonStyle(.plain).accessibilityLabel("\(book.title), \(book.author), \(book.status.label)")
                                 .accessibilityHint(markMode ? "Toggle finished status" : "Open book details")
                                 .accessibilityIdentifier("shelf-\(book.title)")
+                        }
+                        if styling.bookends == "always" || (styling.bookends == "auto" && (styling.spacing == "airy" || styling.pose == "casual")) {
+                            RoundedRectangle(cornerRadius: 2).fill(Color(hex: 0x3A2416)).frame(width: 12, height: 110)
                         }
                     }.frame(height: 232, alignment: .bottom).padding(.horizontal, 17).padding(.bottom, 14)
                 }.scrollIndicators(.hidden)

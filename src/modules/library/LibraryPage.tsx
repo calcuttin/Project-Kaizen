@@ -9,7 +9,7 @@ import { Bar, Button, Chip, Empty, Field, Modal, PageHead, Ring, Segmented } fro
 import { Popover, type Anchor } from '@/components/ui/Popover';
 import { toast } from '@/components/Toast';
 import { BOOK_STATUS, finishedThisYear, pagesInLastDays, useLibrary, type Book, type BookStatus, type Shelf } from './store';
-import { arrangeBooks, shelfStyleSettings } from './shelfStyle';
+import { arrangeBooks, reorderBookIds, shelfStyleSettings, showBookends, spineStacked } from './shelfStyle';
 import { SHELF_THEMES, spineLean, spineStyle, spineVariant, themeForShelfName, type ShelfTheme } from './themes';
 import { ShelfScene, useReducedMotion } from './ShelfScene';
 import { RetroTerminal } from './RetroTerminal';
@@ -99,6 +99,7 @@ export function LibraryPage() {
 }
 
 function Bookcase({ shelves, books, tab, markMode, atmosphere, onComputer, onBookClick, onDeleteShelf }: { shelves: Shelf[]; books: Book[]; tab: Tab; markMode: boolean; atmosphere: boolean; onComputer: () => void; onBookClick: (b: Book) => (e: MouseEvent) => void; onDeleteShelf: (s: Shelf) => void }) {
+  const setShelfStyle = useLibrary((s) => s.setShelfStyle);
   const statusFilter = tab !== 'all' && !tab.startsWith('shelf:') ? tab as BookStatus : null;
   const shelfFilter = tab.startsWith('shelf:') ? tab.slice(6) : null;
   const unshelved = books.filter((b) => !b.shelfId || !shelves.some((s) => s.id === b.shelfId));
@@ -111,17 +112,40 @@ function Bookcase({ shelves, books, tab, markMode, atmosphere, onComputer, onBoo
     const themeKey: ShelfTheme = shelf ? shelf.theme ?? themeForShelfName(shelf.name) : 'default';
     const theme = SHELF_THEMES[themeKey];
     const shelfStyle = shelfStyleSettings(shelf?.style);
-    const ordered = arrangeBooks(items, shelfStyle.arrangement);
+    const ordered = arrangeBooks(items, shelfStyle.arrangement, shelfStyle.order);
+    const canReorder = Boolean(shelf) && shelfStyle.arrangement === 'added' && !markMode;
+    const ends = showBookends(shelfStyle) && ordered.length > 0;
+    const onReorder = (fromId: string, toId: string) => {
+      if (!shelf || !canReorder) return;
+      const ids = ordered.map((book) => book.id);
+      setShelfStyle(shelf.id, shelfStyleSettings({ ...shelfStyle, order: reorderBookIds(ids, fromId, toId) }));
+    };
     return <ShelfScene key={shelf?.id ?? 'unshelved'} shelf={shelf} themeKey={themeKey} count={items.length} finished={items.filter((b) => b.status === 'finished').length} atmosphere={atmosphere} onComputer={onComputer} onDeleteShelf={onDeleteShelf}>
-      {ordered.length ? ordered.map((b, i) => {
-        const style = spineStyle(b, theme, i, shelfStyle.pose, shelfStyle.wear);
-        const lean = spineLean(b, i, shelfStyle.pose);
-        return <button key={b.id} className={`spine v${spineVariant(b)} ${b.status === 'reading' ? 'reading' : ''} ${lean ? 'lean' : ''} ${(style.width as number) < 28 ? 'narrow' : ''} ${markMode ? 'mark-hover' : ''}`} style={style} onClick={onBookClick(b)} title={`${b.title} — ${b.author}`} aria-label={b.title}>
-          <BookCover book={b} className="spine-cover" />
-          <span className="sband top" /><span className="sband bottom" /><span className="stitle">{b.title}</span><span className="sauthor">{b.author.split(/,|&/)[0].trim()}</span>
-          {b.status === 'finished' && <span className="sfinished">✓</span>}{b.status === 'reading' && <><span className="sribbon" /><span className="sprogress"><i style={{ width: `${b.pages ? b.currentPage / b.pages * 100 : 0}%` }} /></span></>}
-        </button>;
-      }) : <span className="shelf-empty">Room for your next discovery.</span>}
+      {ordered.length ? <>
+        {ends && <span className="bookend left" aria-hidden="true" />}
+        {ordered.map((b, i) => {
+          const style = spineStyle(b, theme, i, shelfStyle.pose, shelfStyle.wear);
+          const lean = spineLean(b, i, shelfStyle.pose);
+          const stacked = spineStacked(b, i, shelfStyle.stacks, shelfStyle.pose);
+          return <button
+            key={b.id}
+            draggable={canReorder}
+            onDragStart={(event) => { if (!canReorder) return; event.dataTransfer.setData('text/book-id', b.id); event.dataTransfer.effectAllowed = 'move'; }}
+            onDragOver={(event) => { if (!canReorder) return; event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
+            onDrop={(event) => { if (!canReorder) return; event.preventDefault(); const fromId = event.dataTransfer.getData('text/book-id'); if (fromId) onReorder(fromId, b.id); }}
+            className={`spine v${spineVariant(b)} ${b.status === 'reading' ? 'reading' : ''} ${lean && !stacked ? 'lean' : ''} ${stacked ? 'stacked' : ''} ${(style.width as number) < 28 ? 'narrow' : ''} ${markMode ? 'mark-hover' : ''} ${canReorder ? 'reorderable' : ''}`}
+            style={style}
+            onClick={onBookClick(b)}
+            title={`${b.title} — ${b.author}`}
+            aria-label={b.title}
+          >
+            <BookCover book={b} className="spine-cover" />
+            <span className="sband top" /><span className="sband bottom" /><span className="stitle">{b.title}</span><span className="sauthor">{b.author.split(/,|&/)[0].trim()}</span>
+            {b.status === 'finished' && <span className="sfinished">✓</span>}{b.status === 'reading' && <><span className="sribbon" /><span className="sprogress"><i style={{ width: `${b.pages ? b.currentPage / b.pages * 100 : 0}%` }} /></span></>}
+          </button>;
+        })}
+        {ends && <span className="bookend right" aria-hidden="true" />}
+      </> : <span className="shelf-empty">Room for your next discovery.</span>}
     </ShelfScene>;
   })}</div>;
 }

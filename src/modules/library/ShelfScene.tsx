@@ -3,7 +3,7 @@ import { BookOpen, ChevronLeft, ChevronRight, MapPin, Pause, Play, RotateCcw, Se
 import { CabinetScene } from './CabinetScene';
 import { LibraryDialog } from './LibraryDialog';
 import { OBJECTS, ENVIRONMENTS, CABINET_LIGHTS, OBJECT_CATEGORIES, findCabinetObjects, type ObjectCategory, cabinetSettings, type CabinetSettings, type CabinetObject, type CabinetObjects } from './cabinet';
-import { SHELF_ARRANGEMENTS, SHELF_POSES, SHELF_SPACINGS, SHELF_WEARS, shelfStyleSettings, type ShelfStyleSettings } from './shelfStyle';
+import { SHELF_ARRANGEMENTS, SHELF_BOOKENDS, SHELF_POSES, SHELF_PRESETS, SHELF_SPACINGS, SHELF_STACKS, SHELF_WEARS, SHELF_WOODS, shelfStyleSettings, type ShelfStyleSettings } from './shelfStyle';
 import { SHELF_THEMES, THEME_KEYS, type ShelfTheme } from './themes';
 import { useLibrary, type Shelf } from './store';
 
@@ -30,7 +30,14 @@ export function ShelfScene({ shelf, themeKey, count, finished, children, atmosph
   const setShelfCabinet = useLibrary((s) => s.setShelfCabinet);
   const setShelfStyle = useLibrary((s) => s.setShelfStyle);
   const updateCabinet = (patch: Partial<CabinetSettings>) => { if (shelf) setShelfCabinet(shelf.id, { ...settings, ...patch }); };
-  const updateStyle = (patch: Partial<ShelfStyleSettings>) => { if (shelf) setShelfStyle(shelf.id, { ...style, ...patch }); };
+  const updateStyle = (patch: Partial<ShelfStyleSettings>) => { if (shelf) setShelfStyle(shelf.id, shelfStyleSettings({ ...style, ...patch })); };
+  const applyPreset = (presetId: string) => {
+    if (!shelf) return;
+    const preset = SHELF_PRESETS.find((item) => item.id === presetId);
+    if (!preset) return;
+    setShelfStyle(shelf.id, shelfStyleSettings({ ...style, ...preset.style }));
+    if (preset.lighting) setShelfCabinet(shelf.id, { ...settings, lighting: preset.lighting });
+  };
   const moving = atmosphere && !reducedMotion && !paused;
   useEffect(() => {
     if (!root.current) return;
@@ -45,15 +52,15 @@ export function ShelfScene({ shelf, themeKey, count, finished, children, atmosph
   }, [children]);
   const scroll = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .7, behavior: atmosphere ? 'smooth' : 'auto' });
   const selectObject = (object: CabinetObject) => { if (!shelf) return; const next = [...objects] as CabinetObjects; next[slot] = object; setShelfObjects(shelf.id, next); };
-  return <section ref={root} className={`world-shelf font-${theme.font} world-${themeKey}`} data-moving={atmosphere && active} data-spacing={style.spacing} data-pose={style.pose} style={{ '--scene': `url('/library/environments/${environment.image}.png')`, '--shelf-accent': theme.accent } as CSSProperties} aria-label={`${theme.label} — ${name}`}>
+  return <section ref={root} className={`world-shelf font-${theme.font} world-${themeKey}`} data-moving={atmosphere && active} data-spacing={style.spacing} data-pose={style.pose} data-wood={style.wood} data-bookends={style.bookends} style={{ '--scene': `url('/library/environments/${environment.image}.png')`, '--shelf-accent': theme.accent } as CSSProperties} aria-label={`${theme.label} — ${name}`}>
     <div className="world-main">
       <div className="world-environment" aria-hidden="true" />
       <div className="world-label"><span className="world-index">THE COLLECTION</span><h2>{theme.label}</h2><span className="world-count"><BookOpen size={12} /> {count} {count === 1 ? 'book' : 'books'}{finished > 0 && ` · ${finished} read`}</span><span className="world-location"><MapPin size={12} />{name}</span><span className="world-mood">{environment.mood}</span></div>
       <div className="world-books">
-        <div className="world-book-tools"><span>{canLeft || canRight ? 'Explore the shelf' : 'Pick a spine. Step inside.'}</span><div><button disabled={!canLeft} onClick={() => scroll(-1)} aria-label={`Previous books on ${name}`}><ChevronLeft size={15} /></button><button disabled={!canRight} onClick={() => scroll(1)} aria-label={`Next books on ${name}`}><ChevronRight size={15} /></button></div></div>
+        <div className="world-book-tools"><span>{canLeft || canRight ? 'Explore the shelf' : style.arrangement === 'added' ? 'Pick a spine — or drag to rearrange.' : 'Pick a spine. Step inside.'}</span><div><button disabled={!canLeft} onClick={() => scroll(-1)} aria-label={`Previous books on ${name}`}><ChevronLeft size={15} /></button><button disabled={!canRight} onClick={() => scroll(1)} aria-label={`Next books on ${name}`}><ChevronRight size={15} /></button></div></div>
         <div ref={rail} className="world-book-rail" tabIndex={0} aria-label={`Books on ${name}`}><div className="shelf-row">{children}</div></div>
       </div>
-      <div className="world-plank"><span className="plaque">{name}</span></div>
+      <div className="world-plank" data-wood={style.wood}><span className="plaque">{name}</span></div>
     </div>
     <aside className="world-cabinet" aria-label={`Display cabinet for ${name}`}>
       {shelf && <button className="cabinet-change" onClick={() => setEditing(true)}><Settings2 size={13} />Customize shelf</button>}
@@ -70,10 +77,14 @@ export function ShelfScene({ shelf, themeKey, count, finished, children, atmosph
         </div>
         <div className="cabinet-controls">
           <h3>1. Style the books</h3>
+          <div className="cabinet-layout-options shelf-style-options shelf-preset-options" role="group" aria-label="Style presets">{SHELF_PRESETS.map((preset) => <button key={preset.id} type="button" onClick={() => applyPreset(preset.id)}><strong>{preset.name}</strong><small>{preset.detail}</small></button>)}</div>
           <label className="shelf-style-select">Arrange by<select aria-label="Arrange books by" value={style.arrangement} onChange={(e) => updateStyle({ arrangement: e.target.value as ShelfStyleSettings['arrangement'] })}>{SHELF_ARRANGEMENTS.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select><small>{SHELF_ARRANGEMENTS.find((option) => option.id === style.arrangement)?.detail}</small></label>
           <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Shelf pose">{SHELF_POSES.map((option) => <button key={option.id} aria-pressed={style.pose === option.id} onClick={() => updateStyle({ pose: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
           <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Binding wear">{SHELF_WEARS.map((option) => <button key={option.id} aria-pressed={style.wear === option.id} onClick={() => updateStyle({ wear: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
           <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Spine spacing">{SHELF_SPACINGS.map((option) => <button key={option.id} aria-pressed={style.spacing === option.id} onClick={() => updateStyle({ spacing: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
+          <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Wood finish">{SHELF_WOODS.map((option) => <button key={option.id} aria-pressed={style.wood === option.id} onClick={() => updateStyle({ wood: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
+          <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Bookends">{SHELF_BOOKENDS.map((option) => <button key={option.id} aria-pressed={style.bookends === option.id} onClick={() => updateStyle({ bookends: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
+          <div className="cabinet-layout-options shelf-style-options" role="group" aria-label="Stacked books">{SHELF_STACKS.map((option) => <button key={option.id} aria-pressed={style.stacks === option.id} onClick={() => updateStyle({ stacks: option.id })}><strong>{option.name}</strong><small>{option.detail}</small></button>)}</div>
           <h3>2. Curate the cabinet</h3>
           <div className="cabinet-slot-tabs" role="group" aria-label="Object position">{([0, 1] as const).map((i) => <button key={i} aria-pressed={slot === i} onClick={() => setSlot(i)}>{i === 0 ? 'Left object' : 'Right object'}<span>{OBJECTS[objects[i]].name}</span></button>)}</div>
           <div className="object-browser-tools"><input type="search" aria-label="Search cabinet objects" placeholder="Find an object…" value={objectQuery} onChange={(e) => setObjectQuery(e.target.value)} /><select aria-label="Object category" value={objectCategory} onChange={(e) => setObjectCategory(e.target.value as ObjectCategory)}>{OBJECT_CATEGORIES.map((category) => <option key={category}>{category}</option>)}</select></div>
