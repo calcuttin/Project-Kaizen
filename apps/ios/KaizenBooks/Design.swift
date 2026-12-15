@@ -100,13 +100,24 @@ struct ShelfSpine: View {
     private var hue: Int { (book.hue ?? book.cover * 60) % 360 }
     private var height: CGFloat { 148 + CGFloat(abs((hue * 7 + book.pages * 3 + book.title.count) % 52)) }
     private var width: CGFloat { min(48, max(20, 16 + CGFloat(book.pages) / 26 + CGFloat((hue + index) % 5))) }
-    private var lean: Bool { book.status != .reading && (hue + book.pages * 3 + index * 11) % 11 == 0 }
+    var pose: String = "lived-in"
+    var wearLevel: String = "gentle"
+    private var leanModulus: Int { pose == "neat" ? 0 : pose == "casual" ? 5 : 11 }
+    private var tiltScale: Double { pose == "neat" ? 0 : pose == "casual" ? 0.45 : 0.2 }
+    private var wearScale: Double { wearLevel == "pristine" ? 0.18 : wearLevel == "loved" ? 1.15 : 0.7 }
+    private var lean: Bool {
+        guard book.status != .reading, leanModulus > 0 else { return false }
+        return (hue + book.pages * 3 + index * 11) % leanModulus == 0
+    }
     private var tilt: Double {
         if book.status == .reading { return -3.5 }
         if lean { return 7 }
-        return Double(((hue * 5 + book.title.count * 3 + index) % 17) - 8) * 0.2
+        return Double(((hue * 5 + book.title.count * 3 + index) % 17) - 8) * tiltScale
     }
-    private var wear: Double { Double((hue * 13 + book.pages + book.title.count * 7) % 100) / 100 }
+    private var wear: Double {
+        let raw = Double((hue * 13 + book.pages + book.title.count * 7) % 100) / 100
+        return min(1, raw * wearScale + (wearLevel == "loved" ? 0.12 : 0))
+    }
     var body: some View {
         ZStack {
             Color(hex: theme.palette[abs((hue + index * 3) % theme.palette.count)])
@@ -172,7 +183,7 @@ struct NativeShelf: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .bottom, spacing: 3) {
                         ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
-                            Button { select(book) } label: { ShelfSpine(book: book, index: index, theme: styling.spec) }
+                            Button { select(book) } label: { ShelfSpine(book: book, index: index, theme: styling.spec, pose: styling.pose, wearLevel: styling.wear) }
                                 .buttonStyle(.plain).accessibilityLabel("\(book.title), \(book.author), \(book.status.label)")
                                 .accessibilityHint(markMode ? "Toggle finished status" : "Open book details")
                                 .accessibilityIdentifier("shelf-\(book.title)")

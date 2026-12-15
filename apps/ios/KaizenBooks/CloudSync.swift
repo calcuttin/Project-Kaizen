@@ -206,7 +206,7 @@ enum LibraryCloudMapping {
             let p = r.payload!
             return ShelfAppearance(id: r.entityId, name: p["name"]?.string ?? "", theme: p["theme"]?.string,
                 objects: p["objects"]?.array?.compactMap(\.string), order: p["order"]?.int ?? 0,
-                cabinet: p["cabinet"])
+                cabinet: p["cabinet"], style: p["style"])
         }.sorted { $0.order == $1.order ? $0.id < $1.id : $0.order < $1.order }
         snapshot.books = try records.filter { $0.entityType == "books" }.map { r in
             let p = r.payload!
@@ -245,6 +245,7 @@ enum LibraryCloudMapping {
             if previous?.theme != shelf.theme { p["theme"] = shelf.theme.map(JSONValue.string) }
             if previous?.objects != shelf.objects { p["objects"] = shelf.objects.map { .array($0.map(JSONValue.string)) } }
             if previous?.cabinet != shelf.cabinet { p["cabinet"] = shelf.cabinet }
+            if previous?.style != shelf.style { p["style"] = shelf.style }
             p["updatedAt"] = .string(stamp)
             cloud.enqueue(type: "shelves", id: shelf.id, payload: p)
         }
