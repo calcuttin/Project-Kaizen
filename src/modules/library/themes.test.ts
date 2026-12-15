@@ -31,16 +31,17 @@ describe('spine realism helpers', () => {
 
   it('leans only a sparse deterministic set of non-reading books', () => {
     const samples = Array.from({ length: 40 }, (_, i) => book({ title: `T${i}`, author: 'A', hue: i * 9, pages: 200 + i * 17, status: 'want' }));
-    const leans = samples.filter((b, i) => spineLean(b, i));
+    const leans = samples.filter((b, i) => spineLean(b, i, 'lived-in'));
     expect(leans.length).toBeGreaterThan(0);
     expect(leans.length).toBeLessThan(12);
     expect(spineLean(book({ title: 'Now', author: 'A', hue: 12, pages: 300, status: 'reading' }), 0)).toBe(false);
+    expect(samples.every((b, i) => !spineLean(b, i, 'neat'))).toBe(true);
   });
 
   it('keeps reading books upright in tilt helper and zeros lean tilt', () => {
     expect(spineTilt(book({ title: 'Now', author: 'A', hue: 12, pages: 300, status: 'reading' }), 0)).toBe(0);
     const upright = book({ title: 'Quiet', author: 'A', hue: 3, pages: 210, status: 'want' });
-    if (!spineLean(upright, 1)) expect(Math.abs(spineTilt(upright, 1))).toBeLessThanOrEqual(1.6);
+    if (!spineLean(upright, 1, 'lived-in')) expect(Math.abs(spineTilt(upright, 1, 'lived-in'))).toBeLessThanOrEqual(1.6);
   });
 
   it('keeps wear and variant deterministic', () => {

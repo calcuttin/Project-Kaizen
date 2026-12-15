@@ -4,6 +4,7 @@
  * of Roman history looks like parchment and bronze.
  */
 import type { Book } from './store';
+import { leanModulus, tiltScale, wearScale, type ShelfPose, type ShelfWear } from './shelfStyle';
 
 export type ShelfTheme = 'research' | 'tech' | 'business' | 'thriller' | 'espionage' | 'history' | 'fantasy' | 'gaming' | 'networking' | 'literary' | 'default';
 
@@ -134,32 +135,37 @@ function luminance(hex: string): number {
 }
 
 /** Deterministic lean for a few books so the shelf looks lived-in, never chaotic. */
-export function spineLean(book: Book, index: number): boolean {
+export function spineLean(book: Book, index: number, pose: ShelfPose = 'lived-in'): boolean {
   if (book.status === 'reading') return false;
-  return (book.hue + book.pages * 3 + index * 11) % 11 === 0;
+  const modulus = leanModulus(pose);
+  if (!modulus) return false;
+  return (book.hue + book.pages * 3 + index * 11) % modulus === 0;
 }
 
-/** Micro-tilt in degrees for upright books (−1.6…1.6). Reading / lean use their own CSS poses. */
-export function spineTilt(book: Book, index: number): number {
-  if (book.status === 'reading' || spineLean(book, index)) return 0;
-  return (((book.hue * 5 + book.title.length * 3 + index) % 17) - 8) * 0.2;
+/** Micro-tilt in degrees for upright books. Reading / lean use their own CSS poses. */
+export function spineTilt(book: Book, index: number, pose: ShelfPose = 'lived-in'): number {
+  if (book.status === 'reading' || spineLean(book, index, pose)) return 0;
+  const scale = tiltScale(pose);
+  if (!scale) return 0;
+  return (((book.hue * 5 + book.title.length * 3 + index) % 17) - 8) * scale;
 }
 
 /** Soft wear amount 0–1 for scuffs and edge aging. */
-export function spineWear(book: Book): number {
-  return ((book.hue * 13 + book.pages + book.title.length * 7) % 100) / 100;
+export function spineWear(book: Book, wear: ShelfWear = 'gentle'): number {
+  const raw = ((book.hue * 13 + book.pages + book.title.length * 7) % 100) / 100;
+  return Math.min(1, raw * wearScale(wear) + (wear === 'loved' ? 0.12 : 0));
 }
 
 /** Deterministic spine look for a book on a themed shelf. Ink flips dark on pale spines so titles stay legible. */
-export function spineStyle(book: Book, theme: ThemeSpec, index: number): React.CSSProperties {
+export function spineStyle(book: Book, theme: ThemeSpec, index: number, pose: ShelfPose = 'lived-in', wearLevel: ShelfWear = 'gentle'): React.CSSProperties {
   const base = theme.palette[(book.hue + index * 3) % theme.palette.length];
   const ink = luminance(base) > 0.45 ? '#1a1a1f' : theme.ink;
   // Trim size varies more like a real shelf: short paperbacks to taller hardcovers.
   const height = 148 + ((book.hue * 7 + book.pages * 3 + book.title.length) % 52);
   // Thickness tracks page count with a little binding noise so neighbors rarely match.
   const width = Math.max(20, Math.min(48, 16 + Math.round(book.pages / 26) + ((book.hue + index) % 5)));
-  const tilt = spineTilt(book, index);
-  const wear = spineWear(book);
+  const tilt = spineTilt(book, index, pose);
+  const wear = spineWear(book, wearLevel);
   return {
     '--spine': base,
     '--ink': ink,

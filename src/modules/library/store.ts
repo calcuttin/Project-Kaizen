@@ -5,12 +5,22 @@ import type { BaseEntity, DateKey, ID } from '@/core/types';
 import type { ShelfImport } from '@/data/bookshelf';
 import type { ShelfTheme } from './themes';
 import type { CabinetObjects, CabinetSettings } from './cabinet';
+import type { ShelfStyleSettings } from './shelfStyle';
 
 export type BookStatus = 'want' | 'reading' | 'finished' | 'paused';
 export const BOOK_STATUS: Record<BookStatus, string> = { want: 'Want to read', reading: 'Reading', finished: 'Finished', paused: 'Paused' };
 
 /** A shelf mirrors a real or virtual bookshelf (e.g. "Office — top shelf", "Kindle", "Business classics"). */
-export interface Shelf extends BaseEntity { name: string; order: number; /** Genre theme that styles the shelf. */ theme?: ShelfTheme; objects?: CabinetObjects; cabinet?: CabinetSettings }
+export interface Shelf extends BaseEntity {
+  name: string;
+  order: number;
+  /** Genre theme that styles the shelf. */
+  theme?: ShelfTheme;
+  objects?: CabinetObjects;
+  cabinet?: CabinetSettings;
+  /** Book-row styling: arrangement, pose, wear, spacing. */
+  style?: ShelfStyleSettings;
+}
 
 export interface Book extends BaseEntity {
   title: string;
@@ -60,6 +70,7 @@ interface LibraryState {
   setShelfTheme: (id: ID, theme: ShelfTheme) => void;
   setShelfObjects: (id: ID, objects: CabinetObjects | undefined) => void;
   setShelfCabinet: (id: ID, cabinet: CabinetSettings | undefined) => void;
+  setShelfStyle: (id: ID, style: ShelfStyleSettings | undefined) => void;
   atmosphere: boolean;
   setAtmosphere: (enabled: boolean) => void;
   deleteShelf: (id: ID) => void;
@@ -86,6 +97,7 @@ export const useLibrary = createPersistedStore<LibraryState>('library', 2, (set,
   atmosphere: true,
   setAtmosphere: (atmosphere) => set({ atmosphere }),
   setShelfCabinet: (id, cabinet) => set((s) => s.shelves[id] ? ({ shelves: { ...s.shelves, [id]: { ...s.shelves[id], cabinet, updatedAt: nowIso() } } }) : s),
+  setShelfStyle: (id, style) => set((s) => s.shelves[id] ? ({ shelves: { ...s.shelves, [id]: { ...s.shelves[id], style, updatedAt: nowIso() } } }) : s),
   setShelfObjects: (id, objects) => set((s) => s.shelves[id] ? ({ shelves: { ...s.shelves, [id]: { ...s.shelves[id], objects, updatedAt: nowIso() } } }) : s),
   goal: { enabled: false, year: new Date().getFullYear(), books: 24, pagesPerDay: 20 },
   importCollection: (collectionId, shelves) => {

@@ -8,9 +8,13 @@ struct ShelfAppearance: Codable, Identifiable, Equatable {
     var objects: [String]?
     var order = 0
     var cabinet: JSONValue?
+    /// Book-row styling from the web shelf curator (arrangement, pose, wear, spacing).
+    var style: JSONValue?
     var spec: ShelfThemeSpec { ShelfThemeSpec.themes[theme ?? ""] ?? ShelfThemeSpec.inferred(name) }
     var displayObjects: [String] { Array((objects ?? spec.objects).prefix(2)) }
     var brightness: Double { Double(min(100, max(35, cabinet?.object?["brightness"]?.int ?? 85))) / 100 }
+    var pose: String { style?.object?["pose"]?.string ?? "lived-in" }
+    var wear: String { style?.object?["wear"]?.string ?? "gentle" }
 }
 
 struct ShelfThemeSpec {

@@ -5,8 +5,8 @@ test('cabinet objects, lighting and layout persist and stay usable on mobile', a
   await page.getByRole('button', { name: 'Shelf', exact: true }).click();
   await page.getByRole('textbox', { name: 'Shelf name', exact: true }).fill('Research');
   await page.getByRole('button', { name: 'Create shelf', exact: true }).click();
-  await page.getByRole('button', { name: 'Curate cabinet', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Curate Research' });
+  await page.getByRole('button', { name: 'Customize shelf', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Customize Research' });
   await dialog.getByRole('button', { name: 'Marble bust', exact: true }).click();
   await dialog.getByRole('button', { name: 'Moonlight A cool, quiet evening' }).click();
   await dialog.getByRole('slider', { name: 'Cabinet light level' }).press('Home');
@@ -14,7 +14,7 @@ test('cabinet objects, lighting and layout persist and stay usable on mobile', a
   await dialog.getByRole('button', { name: 'Side by side A balanced pair' }).click();
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();
   await page.reload();
-  await page.getByRole('button', { name: 'Curate cabinet', exact: true }).click();
+  await page.getByRole('button', { name: 'Customize shelf', exact: true }).click();
   await expect(dialog.getByRole('button', { name: 'Marble bust', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.getByRole('slider', { name: 'Cabinet light level' })).toHaveValue('40');
   await expect(dialog.getByRole('button', { name: 'Moonlight A cool, quiet evening' })).toHaveAttribute('aria-pressed', 'true');
@@ -30,7 +30,7 @@ test('cabinet objects, lighting and layout persist and stay usable on mobile', a
   await expect(dialog.getByRole('slider', { name: 'Cabinet light level' })).toHaveValue('85');
   await dialog.getByRole('button', { name: 'Done', exact: true }).click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: 'Curate cabinet', exact: true }).click();
+  await page.getByRole('button', { name: 'Customize shelf', exact: true }).click();
   await expect(preview).toHaveAttribute('data-moving', 'false');
 });
 
@@ -40,8 +40,8 @@ test('new collectibles are searchable, filterable and saved with the shelf', asy
   await page.getByRole('button', { name: 'Shelf', exact: true }).click();
   await page.getByRole('textbox', { name: 'Shelf name', exact: true }).fill('Quiet corner');
   await page.getByRole('button', { name: 'Create shelf', exact: true }).click();
-  await page.getByRole('button', { name: 'Curate cabinet', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Curate Quiet corner' });
+  await page.getByRole('button', { name: 'Customize shelf', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Customize Quiet corner' });
   await dialog.getByRole('combobox', { name: 'Object category' }).selectOption('Science & nature');
   await dialog.getByRole('searchbox', { name: 'Search cabinet objects' }).fill('pine');
   await expect(dialog.getByRole('group', { name: 'Collectibles', exact: true }).getByRole('button')).toHaveCount(1);
